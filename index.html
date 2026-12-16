@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>취업 상담 관리</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--line:#e2e6ee;--txt:#1f2937;--sub:#6b7280;--pri:#2563eb;--pri-d:#1d4ed8;--red:#dc2626;--green:#16a34a;--amber:#d97706}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;background:var(--bg);color:var(--txt);font-size:15px;line-height:1.55}
+#app{display:flex;min-height:100vh}
+nav{width:200px;background:#111827;color:#cbd5e1;padding:18px 12px;flex-shrink:0;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+nav h1{font-size:16px;color:#fff;margin:0 8px 18px}
+nav a{display:block;color:#cbd5e1;text-decoration:none;padding:9px 12px;border-radius:8px;margin-bottom:2px}
+nav a:hover{background:#1f2937}
+nav a.on{background:var(--pri);color:#fff}
+nav .foot{margin-top:auto;font-size:11px;color:#94a3b8;padding:8px}
+main{flex:1;padding:24px 28px;min-width:0;max-width:1200px}
+h2{margin:0 0 4px;font-size:22px}
+h3{margin:0 0 10px;font-size:16px}
+.sub{color:var(--sub);font-size:13px}
+.head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.head .sp{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:26px}
+.stat span{color:var(--sub);font-size:12px}
+.btn{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer;font:inherit;font-weight:600;color:var(--txt);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1.2}
+.btn:hover{background:#f3f4f6}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--pri-d)}
+.btn.sm{padding:4px 10px;font-size:13px;min-height:32px;border-radius:8px}
+.btn.red{color:var(--red);border-color:#fca5a5}.btn.red:hover{background:#fef2f2}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f9fafb;font-size:13px;color:var(--sub);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#f9fbff}
+td a{color:var(--pri);text-decoration:none;font-weight:600}
+.tw{overflow-x:auto;border-radius:12px}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+select,input,textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;background:#fff;color:var(--txt);max-width:100%;border-color:#cbd5e1}
+textarea{width:100%;resize:vertical}
+.badge{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:#e5e7eb;color:#374151;margin:1px 2px 1px 0;white-space:nowrap}
+.b-서류제출,.b-서류합격{background:#dbeafe;color:#1e40af}
+.b-면접예정,.b-면접완료{background:#fef3c7;color:#92400e}
+.b-최종합격{background:#dcfce7;color:#166534}
+.b-불합격,.b-서류탈락,.b-면접탈락{background:#fee2e2;color:#991b1b}
+.b-지원포기{background:#e5e7eb;color:#4b5563}
+.alert{border-left:4px solid var(--red)}
+#modal2 .overlay{z-index:80}
+.b-현장실습{background:#ede9fe;color:#5b21b6}
+.b-전환{background:#cffafe;color:#155e75}
+.dd{font-size:12px;font-weight:700;color:var(--pri)}
+.past{color:var(--sub)}.past .dd{color:var(--sub)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tabs a{padding:8px 14px;text-decoration:none;color:var(--sub);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a.on{color:var(--pri);border-color:var(--pri);font-weight:700}
+.item{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.item .top{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.item .top .sp{flex:1}
+.item .body{white-space:pre-wrap;word-break:break-word}
+.item .memo{margin-top:8px;padding:8px 10px;background:#fffbeb;border-left:3px solid var(--amber);white-space:pre-wrap;border-radius:4px;font-size:13px}
+.empty{color:var(--sub);padding:18px;text-align:center}
+.warn{background:#fef3c7;border:1px solid #fcd34d;color:#92400e;padding:10px 14px;border-radius:10px;margin-bottom:16px}
+.bar{display:flex;align-items:center;gap:8px;margin:4px 0}
+.bar i{display:block;height:10px;background:var(--pri);border-radius:5px;min-width:2px}
+.bar span{width:70px;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.kv{display:grid;grid-template-columns:90px 1fr;gap:6px 10px}
+.kv dt{color:var(--sub)}.kv dd{margin:0}
+.inl{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.inl label span{display:block;font-size:12px;color:var(--sub)}
+.inl select,.inl input{width:100%}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:50}
+.dlg{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:640px}
+.dlg .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dlg label{display:block;grid-column:1/-1}
+.dlg label.half{grid-column:auto}
+.dlg label span{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:4px}
+.dlg input,.dlg select{width:100%}
+.row.end{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+#toast.on{opacity:1}
+.setrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+
+/* ===== UI 일관성 규칙 (색·글자·여백·버튼) ===== */
+:root{--r:12px;--s1:8px;--s2:12px;--s3:16px;--s4:24px;--ring:0 0 0 3px rgba(37,99,235,.35)}
+h2{font-size:24px;line-height:1.3;margin-bottom:4px}
+h3{font-size:17px}
+.sub{font-size:13px}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:none;box-shadow:var(--ring)}
+.btn.pri{font-weight:700}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.card,.stat,.item{border-radius:var(--r)}
+.head{margin-bottom:var(--s3)}
+nav{width:210px}
+nav a{display:flex;align-items:center;gap:10px;font-weight:600}
+nav a .ic{width:22px;text-align:center;font-size:17px}
+nav a .sh{display:none}
+nav a .nb{margin-left:auto;background:var(--red);color:#fff;border-radius:99px;font-size:11px;padding:0 7px;line-height:18px;font-weight:700}
+nav a:focus-visible{box-shadow:var(--ring)}
+#mtop{display:none}
+a.stat{display:block;text-decoration:none;color:inherit}
+a.stat:hover{border-color:var(--pri);background:#f8fbff}
+.stat b{font-size:28px}
+.dd.soon{color:var(--amber)}.dd.over{color:var(--red)}
+.past .dd.soon,.past .dd.over{color:var(--sub)}
+.sumbar{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
+.guide h3{margin-bottom:4px}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:var(--s2) 0 0}
+ol.steps li{counter-increment:s;display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap;padding:var(--s2) 0;border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(s);flex:0 0 30px;height:30px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700}
+ol.steps li.done::before{content:'✓';background:var(--green)}
+ol.steps li.wait::before{background:#9ca3af}
+ol.steps li div{flex:1;min-width:200px}
+ol.steps li div b{display:block}
+.empty{padding:28px 16px}
+.dlg h3{font-size:18px;margin-bottom:var(--s2)}
+.dlg .row.end{align-items:center}
+.filters select,.filters input{flex:1 1 150px;min-width:0}
+.filters input[type=text],.filters input:not([type]){flex:2 1 200px}
+tbody tr td:first-child{font-weight:500}
+@media(pointer:coarse){.btn.sm{min-height:40px;padding:6px 12px}}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+@media(max-width:760px){
+  body{font-size:16px}
+  #app{display:block}
+  #mtop{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:30;background:#111827;color:#fff;padding:10px 14px;font-size:14px}
+  #mtop span{font-size:12px;color:#cbd5e1;text-align:right}
+  nav{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;height:auto;flex-direction:row;padding:0 0 env(safe-area-inset-bottom);z-index:40;border-top:1px solid #1f2937}
+  nav h1,nav .foot{display:none}
+  nav a{flex:1;flex-direction:column;justify-content:center;gap:1px;padding:7px 2px;margin:0;border-radius:0;font-size:11px;text-align:center;position:relative;min-height:56px}
+  nav a .ic{font-size:21px;line-height:1.1}
+  nav a .lb{display:none}nav a .sh{display:inline}
+  nav a .nb{position:absolute;top:3px;left:calc(50% + 6px);margin:0;font-size:10px;line-height:16px;padding:0 5px}
+  main{padding:16px 14px 100px}
+  h2{font-size:22px}
+  .head .sp{display:none}
+  .head>div:first-child{flex:1 1 100%}
+  .head .btn{flex:1 1 auto}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .overlay{padding:0;align-items:stretch}
+  .dlg{border-radius:0;max-width:none;min-height:100%;display:flex;flex-direction:column}
+  .dlg .grid{grid-template-columns:1fr}
+  .dlg label.half{grid-column:1/-1}
+  .dlg .row.end{position:sticky;bottom:0;margin-top:auto;background:#fff;padding:12px 0;border-top:1px solid var(--line)}
+  .dlg .row.end .btn{flex:1}
+  #modal2 .overlay{align-items:center;padding:0 12px}
+  #modal2 .dlg{min-height:0;border-radius:14px}
+  #toast{bottom:84px;max-width:92%;text-align:center}
+  .item .top .btn{flex:0 0 auto}
+  .tabs{overflow-x:auto}.tabs a{white-space:nowrap}
+  .stack{min-width:0;border:0;background:transparent;border-radius:0}
+  .stack thead{display:none}
+  .stack,.stack tbody,.stack tr,.stack td{display:block;width:100%}
+  .stack tr{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:6px 14px;margin-bottom:10px}
+  .stack tbody tr:hover{background:#fff}
+  .stack td{border:0;padding:5px 0}
+  .stack td[data-l]{display:flex;gap:10px;align-items:flex-start}
+  .stack td[data-l]::before{content:attr(data-l);flex:0 0 96px;color:var(--sub);font-size:12px;padding-top:3px}
+  .stack td .cv{flex:1;min-width:0}
+  .stack td:not([data-l]){padding-top:8px;border-top:1px solid var(--line);margin-top:4px;white-space:normal!important}
+}
+@media(min-width:761px){.tw table{min-width:640px}.mob{display:none!important}}
+@media(max-width:760px){
+  .card>table{border:0;border-radius:0}
+  .card>table tr{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .card>table tr:last-child{border-bottom:0}
+  .card>table td{border:0;padding:0;min-width:0}
+  .card>table td:last-child:not(:only-child){margin-left:auto}
+  .card>table tbody tr:hover{background:transparent}
+  .filters:not(.open) select,.filters:not(.open) input[type=text],.filters:not(.open) input:not([type]){display:none}
+  .filters .mob{flex:1 1 100%}
+  .filters:not(.open) [data-act=resetf]{display:none}
+}
+</style>
+</head>
+<body>
+<div id="mtop"></div>
+<div id="app">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div id="modal"></div>
+<div id="modal2"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+
+<script>
+/* ===== 유틸 ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const pad = n => String(n).padStart(2, '0');
+const fmtDate = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const todayStr = () => fmtDate(new Date());
+const addDays = (s, n) => { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return fmtDate(d); };
+const dday = s => { if (!s) return ''; const n = Math.round((new Date(s + 'T00:00:00') - new Date(todayStr() + 'T00:00:00')) / 864e5); return n === 0 ? 'D-DAY' : n > 0 ? 'D-' + n : 'D+' + (-n); };
+const byId = (arr, id) => arr.find(x => x.id === id);
+const cmpKo = (a, b) => String(a).localeCompare(String(b), 'ko', {numeric: true});
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1800); }
+
+/* ===== 상수 ===== */
+const STATUS = ['준비중', '서류제출', '서류합격', '면접예정', '면접완료', '최종합격', '서류탈락', '면접탈락', '지원포기'];
+const ENDED = ['서류탈락', '면접탈락', '지원포기', '불합격'];
+const isEnded = a => ENDED.includes(a.status);
+const nowISO = () => new Date().toISOString();
+const okDate = v => !v || /^(20|21)\d\d-\d\d-\d\d$/.test(v);
+const stampText = r => r.updatedAt ? '수정 ' + new Date(r.updatedAt).toLocaleString('ko-KR', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'}) : '';
+const charInfo = s => { s = s || ''; return `${s.length}자 (공백 제외 ${s.replace(/\s/g, '').length}자)`; };
+function fixUrl(u) {
+  u = (u || '').trim(); if (!u) return '';
+  if (!/^https?:\/\//i.test(u)) { if (/^[a-z][a-z0-9+.-]*:/i.test(u) && !/^[^\s/]+:\d+/.test(u)) return null; u = 'https://' + u; }
+  try { const x = new URL(u); if (!x.hostname.includes('.') && x.hostname !== 'localhost') return null; return x.href; } catch (e) { return null; }
+}
+const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
+const PRACTICE = ['해당없음', '현장실습 예정', '현장실습 중', '현장실습 완료'];
+const CONVERT = ['해당없음', '전환 검토', '전환 확정', '전환 불발'];
+const CTYPE = ['채용', '현장실습', '채용+현장실습'];
+
+/* ===== 저장소 (IndexedDB) — 나중에 드라이브 동기화를 여기에 붙인다 ===== */
+const EMPTY = () => ({students: [], companies: [], apps: [], counsels: [], essays: [], qas: [], trash: [], meta: {lastBackup: null, ver: 2}});
+let S = EMPTY();
+function idb() { return new Promise((res, rej) => { const r = indexedDB.open('job-counsel', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
+async function idbGet(k) { const db = await idb(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function idbSet(k, v) { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+const LS_KEY = 'job-counsel-state';
+function lsSave() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); return true; } catch (e) { return false; } }
+function lsLoad() { try { const r = localStorage.getItem(LS_KEY); const d = r ? JSON.parse(r) : null; return d && Array.isArray(d.students) ? d : null; } catch (e) { return null; } }
+async function loadStored() {
+  let a = null; try { a = await idbGet('state'); } catch (e) {}
+  const b = lsLoad(), ra = a && a.meta ? a.meta.rev || 0 : -1, rb = b && b.meta ? b.meta.rev || 0 : -1;
+  return rb > ra ? b : (a || b);
+}
+let lsWarned = false;
+let saveTimer = null, loadedRev = 0, savePending = false, conflictOpen = false, hasPrev = false, formDirty = false, composing = false;
+const LOCAL = {msg: ''};
+const bc = 'BroadcastChannel' in window ? new BroadcastChannel('job-counsel') : null;
+function save() {
+  S.meta.rev = (S.meta.rev || 0) + 1;
+  SYNC.st.dirty = true; SYNC.rev++; spSave();
+  savePending = true; LOCAL.msg = '저장 중…'; renderNav();
+  clearTimeout(saveTimer); saveTimer = setTimeout(persist, 150);
+  schedulePush();
+}
+async function persist() {
+  saveTimer = null;
+  if (conflictOpen) return;
+  try {
+    const cur = await loadStored();
+    if (cur && cur.meta && (cur.meta.rev || 0) !== loadedRev) {
+      conflictOpen = true;
+      const c = await choose('다른 탭(또는 창)에서 이 자료가 먼저 바뀌었습니다.\n하나를 고르면 다른 쪽 변경은 사라집니다. 먼저 백업을 받아 두면 안전합니다.', '다른 탭의 최신 자료 불러오기 (이 탭의 변경은 버림)', '이 탭의 자료로 덮어쓰기');
+      conflictOpen = false;
+      if (c === 'a') { S = normalize(cur); loadedRev = S.meta.rev || 0; savePending = false; LOCAL.msg = '다른 탭의 자료를 불러왔습니다'; render(); return; }
+      if (c === 'b') S.meta.rev = Math.max(S.meta.rev || 0, cur.meta.rev || 0) + 1;
+      else { LOCAL.msg = '저장 보류 (다음 변경 때 다시 확인합니다)'; renderNav(); return; }
+    }
+    let okI = true; try { await idbSet('state', S); } catch (e) { okI = false; }
+    const okL = lsSave();
+    if (!okI && !okL) throw new Error('save');
+    if (!okL && !lsWarned) { lsWarned = true; toast('localStorage에 저장하지 못했습니다 (용량 초과 또는 사용 불가). 백업을 받아 두세요.'); }
+    loadedRev = S.meta.rev || 0; savePending = false; LOCAL.msg = '저장됨 ' + nowT() + (okI && okL ? '' : okI ? ' (localStorage 저장 실패)' : ' (localStorage만 저장)');
+    if (bc) bc.postMessage('changed');
+  } catch (e) { LOCAL.msg = '저장 실패'; toast('저장에 실패했습니다. 백업을 받아 두세요.'); }
+  renderNav();
+}
+if (bc) bc.onmessage = async () => {
+  if (savePending || conflictOpen || $('#modal').innerHTML) return;
+  try { const cur = await loadStored(); if (cur && cur.meta && (cur.meta.rev || 0) !== loadedRev && !savePending) { S = normalize(cur); loadedRev = S.meta.rev || 0; LOCAL.msg = '다른 탭의 변경을 불러왔습니다'; render(); } } catch (e) {}
+};
+function commit() { save(); render(); }
+
+/* ===== Google 드라이브 동기화 (숨김 앱 폴더 appDataFolder에 JSON 한 파일) ===== */
+const SCOPE = 'https://www.googleapis.com/auth/drive.appdata', DFILE = 'job-counsel.json';
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const SYNC = {st: Object.assign({clientId: '', fileId: '', remote: '', connected: false, dirty: false}, JSON.parse(lsGet('jc_sync') || '{}')), token: null, exp: 0, busy: false, msg: '', rev: 0, timer: null};
+const spSave = () => lsSet('jc_sync', JSON.stringify(SYNC.st));
+const hasData = () => S.students.length || S.companies.length || S.apps.length;
+const nowT = () => new Date().toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit'});
+let choiceRes = null;
+function setMsg(m) { SYNC.msg = m; renderNav(); const ae = document.activeElement; if (location.hash.startsWith('#/settings') && !(ae && ae.tagName === 'INPUT')) render(); }
+function schedulePush() { if (!SYNC.st.connected) return; clearTimeout(SYNC.timer); SYNC.timer = setTimeout(() => syncNow(false), 4000); }
+function loadGis() {
+  return new Promise((res, rej) => {
+    if (window.google && google.accounts && google.accounts.oauth2) return res();
+    const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client';
+    s.onload = res; s.onerror = () => rej(new Error('구글 로그인 스크립트를 불러오지 못했습니다.')); document.head.appendChild(s);
+  });
+}
+function getToken(interactive) {
+  if (SYNC.token && Date.now() < SYNC.exp - 60000) return Promise.resolve(SYNC.token);
+  return loadGis().then(() => new Promise((res, rej) => {
+    const tc = google.accounts.oauth2.initTokenClient({client_id: SYNC.st.clientId, scope: SCOPE,
+      callback: r => { if (r.error) return rej(new Error(r.error)); SYNC.token = r.access_token; SYNC.exp = Date.now() + r.expires_in * 1000; res(SYNC.token); },
+      error_callback: e => rej(new Error((e && e.type) || 'login'))});
+    tc.requestAccessToken({prompt: interactive ? '' : 'none'});
+  }));
+}
+async function gapi(t, url, opt = {}) {
+  const r = await fetch(url, {...opt, headers: {Authorization: 'Bearer ' + t, ...(opt.headers || {})}});
+  if (r.status === 401) { SYNC.token = null; throw new Error('login'); }
+  if (!r.ok) throw new Error('드라이브 오류 ' + r.status);
+  return r;
+}
+async function remoteInfo(t) {
+  const r = await gapi(t, `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${encodeURIComponent(`name='${DFILE}'`)}&fields=files(id,modifiedTime)`);
+  const f = (await r.json()).files || [];
+  return f[0] || null;
+}
+const payload = () => JSON.stringify({app: 'job-counsel', version: 1, exportedAt: new Date().toISOString(), data: S});
+async function pushRemote(t, fileId) {
+  const rev = SYNC.rev; let r;
+  if (fileId) r = await gapi(t, `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=media&fields=id,modifiedTime`, {method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: payload()});
+  else {
+    const b = 'jcbound' + Date.now();
+    r = await gapi(t, 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime', {method: 'POST', headers: {'Content-Type': 'multipart/related; boundary=' + b},
+      body: `--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name: DFILE, parents: ['appDataFolder']})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${payload()}\r\n--${b}--`});
+  }
+  const j = await r.json();
+  SYNC.st.fileId = j.id; SYNC.st.remote = j.modifiedTime; if (SYNC.rev === rev) SYNC.st.dirty = false; spSave();
+}
+async function pullRemote(t, info) {
+  const j = await (await gapi(t, `https://www.googleapis.com/drive/v3/files/${info.id}?alt=media`)).json();
+  const d = j.data || j;
+  if (!Array.isArray(d.students) || !Array.isArray(d.apps)) throw new Error('드라이브 파일 형식이 올바르지 않습니다.');
+  S = normalize(d); try { await idbSet('state', S); loadedRev = S.meta.rev || 0; } catch (e) { toast('이 브라우저에 저장하지 못했습니다.'); } lsSave();
+  SYNC.st.fileId = info.id; SYNC.st.remote = info.modifiedTime; SYNC.st.dirty = false; spSave(); render();
+}
+function endChoice(v) { const r = choiceRes; choiceRes = null; $('#modal2').innerHTML = ''; $('#modal2').onclick = null; if (r) r(v); }
+function choose(msg, a, b) {
+  return new Promise(res => {
+    if (choiceRes) endChoice('c');
+    choiceRes = res;
+    $('#modal2').innerHTML = `<div class="overlay"><div class="dlg"><h3>어느 자료를 사용할까요?</h3><p style="white-space:pre-wrap">${esc(msg)}</p><div class="row end" style="flex-wrap:wrap"><button class="btn" data-ch="c">취소</button><button class="btn" data-ch="b">${esc(b)}</button><button class="btn pri" data-ch="a">${esc(a)}</button></div></div></div>`;
+    $('#modal2').onclick = e => { const k = e.target.closest('[data-ch]'); if (k) endChoice(k.dataset.ch); };
+  });
+}
+function info(msg) {
+  return new Promise(res => {
+    if (choiceRes) endChoice('c');
+    choiceRes = res;
+    $('#modal2').innerHTML = `<div class="overlay"><div class="dlg"><h3>안내</h3><p style="white-space:pre-wrap">${esc(msg)}</p><div class="row end"><button class="btn pri" data-ch="a">확인</button></div></div></div>`;
+    $('#modal2').onclick = e => { if (e.target.closest('[data-ch]')) endChoice('a'); };
+  });
+}
+async function checkMigrate() {
+  if (!hasData()) { S.meta.ver = 2; return; }
+  if ((S.meta.ver || 1) >= 2) return;
+  S.meta.ver = 2; save();
+  await info('자료 형식이 새 버전으로 바뀌었습니다.\n\n• \'서류 제출일\'은 이제 \'서류 제출 마감일\'입니다. 기존 날짜는 그대로 사용되니, 실제 제출한 날을 적어 두었다면 확인해 주세요.\n• 기존 \'불합격\' 지원은 대시보드에서 서류 탈락 / 면접 탈락 중 하나로 구분해 주세요.\n• 현장실습 시작일·종료일 칸이 새로 생겼습니다.');
+}
+async function syncNow(interactive) {
+  const st = SYNC.st; if (!st.connected || SYNC.busy) return;
+  SYNC.busy = true; setMsg('동기화 중…');
+  try {
+    const t = await getToken(interactive), info = await remoteInfo(t);
+    if (!info) { await pushRemote(t, null); setMsg('동기화됨 ' + nowT()); }
+    else if (!st.remote || info.id !== st.fileId) {
+      if (!hasData()) await pullRemote(t, info);
+      else {
+        const c = await choose('드라이브에 이미 저장된 자료가 있고, 이 브라우저에도 자료가 있습니다.\n하나를 고르면 다른 쪽은 덮어써집니다. 먼저 백업 파일을 받아 두면 안전합니다.', '드라이브 자료 사용 (이 브라우저 자료는 대체)', '이 브라우저 자료로 드라이브 덮어쓰기');
+        if (c === 'a') await pullRemote(t, info); else if (c === 'b') await pushRemote(t, info.id);
+        else { st.connected = false; spSave(); setMsg('연결을 취소했습니다.'); return; }
+      }
+      setMsg('동기화됨 ' + nowT());
+    } else if (info.modifiedTime === st.remote) { if (st.dirty) await pushRemote(t, info.id); setMsg('동기화됨 ' + nowT()); }
+    else if (!st.dirty) { await pullRemote(t, info); setMsg('드라이브에서 최신 자료를 불러왔습니다 ' + nowT()); }
+    else {
+      const c = await choose('다른 기기(또는 브라우저)에서 드라이브 자료가 바뀌었고, 이 브라우저에도 아직 올리지 않은 변경이 있습니다.', '드라이브 자료 불러오기 (이 브라우저 변경은 버림)', '이 브라우저 자료로 드라이브 덮어쓰기');
+      if (c === 'a') await pullRemote(t, info); else if (c === 'b') await pushRemote(t, info.id);
+      setMsg(c === 'c' ? '동기화 보류 (변경 사항은 이 브라우저에 남아 있음)' : '동기화됨 ' + nowT());
+    }
+  } catch (e) {
+    setMsg(e.message === 'login' || /popup|login|access_denied|interaction/i.test(e.message) ? '로그인이 필요합니다 (눌러서 동기화)' : '동기화 실패: ' + e.message);
+  } finally { SYNC.busy = false; }
+}
+function normalize(d) { const e = EMPTY(); for (const k of Object.keys(e)) if (d && d[k] != null) e[k] = d[k]; for (const k of ['students', 'companies', 'apps', 'counsels', 'essays', 'qas', 'trash']) if (!Array.isArray(e[k])) e[k] = []; e.meta = d && d.meta && typeof d.meta === 'object' ? d.meta : {lastBackup: null}; return e; }
+
+/* ===== 표시 보조 ===== */
+const sLabel = s => `${s.grade}학년 ${s.cls}반 ${s.num ? s.num + '번 ' : ''}${s.name}`;
+const cName = id => byId(S.companies, id)?.name || '';
+const statusBadge = a => `<span class="badge b-${a.status}">${esc(a.status)}</span>`;
+const extraBadges = a => (a.practice && a.practice !== '해당없음' ? `<span class="badge b-현장실습">${esc(a.practice)}</span>` : '') + (a.convert && a.convert !== '해당없음' ? `<span class="badge b-전환">${esc(a.convert)}</span>` : '');
+function appEvents(a) {
+  const c = []; if (isEnded(a)) return c;
+  if (a.submitDate && a.status === '준비중') c.push([a.submitDate, '서류 마감']);
+  if (a.interviewDate) c.push([a.interviewDate, '면접']);
+  if (a.practice && a.practice !== '해당없음') { if (a.practiceStart) c.push([a.practiceStart, '실습 시작']); if (a.practiceEnd) c.push([a.practiceEnd, '실습 종료']); }
+  return c;
+}
+function nextInfo(a) {
+  const t = todayStr(), c = appEvents(a);
+  const up = c.filter(x => x[0] >= t).sort();
+  if (up.length) return {d: up[0][0], l: up[0][1], past: false};
+  const pa = c.sort().reverse();
+  return pa.length ? {d: pa[0][0], l: pa[0][1], past: true} : null;
+}
+const nextCell = a => { const n = nextInfo(a); return n ? `<span class="${n.past ? 'past' : ''}">${n.d} ${n.l} <span class="dd">${dday(n.d)}</span></span>` : '<span class="sub">-</span>'; };
+function sortApps(list) {
+  const g = a => { const n = nextInfo(a); return !n ? 2 : n.past ? 1 : 0; };
+  return [...list].sort((a, b) => { const ga = g(a), gb = g(b); if (ga !== gb) return ga - gb; const na = nextInfo(a), nb = nextInfo(b); if (ga === 0) return na.d.localeCompare(nb.d); if (ga === 1) return nb.d.localeCompare(na.d); return 0; });
+}
+
+/* ===== 폼 정의 ===== */
+const optsC = (blank) => [...(blank ? [['', '(기업 무관)']] : []), ...[...S.companies].sort((a, b) => cmpKo(a.name, b.name)).map(c => [c.id, c.name + (c.job ? ' · ' + c.job : '') + (c.closeDate ? ' · ~' + c.closeDate.slice(5) : '')])];
+const optsS = () => [...S.students].sort(sortStu).map(s => [s.id, sLabel(s)]);
+const sortStu = (a, b) => (a.grade - b.grade) || (a.cls - b.cls) || (a.num - b.num) || cmpKo(a.name, b.name);
+const PH = {name: '예: 김하늘', teacher: '예: 박선생', field: '예: 웹 개발, 회계·사무', job: '예: 웹 개발 신입', url: '공고 주소 (예: www.company.com/job)', content: '상담한 내용을 적어 주세요. 예: 지원 동기 점검, 포트폴리오 보완 필요', title: '예: 지원 동기, 성장 과정', body: '자기소개서 본문을 입력하세요', question: '예: 본인의 강점을 말해 보세요.', answer: '학생이 한 답변을 적어 주세요', note: '학생에 대한 참고 사항'};
+const ENT = {
+  student: {arr: 'students', title: '학생', fields: () => [
+    {k: 'grade', label: '학년', type: 'number', req: 1, half: 1}, {k: 'cls', label: '학급', type: 'number', req: 1, half: 1},
+    {k: 'num', label: '번호', type: 'number', half: 1}, {k: 'name', label: '이름', req: 1, half: 1},
+    {k: 'teacher', label: '담임', dl: [...new Set(S.students.map(s => s.teacher).filter(Boolean))], half: 1}, {k: 'field', label: '희망 분야', half: 1},
+    {k: 'note', label: '메모', type: 'textarea', rows: 3}],
+    warn: (v, id) => v.num && S.students.some(s => s.id !== id && String(s.grade) === String(v.grade) && String(s.cls) === String(v.cls) && String(s.num) === String(v.num)) ? '같은 학년·학급·번호의 학생이 이미 있습니다. 그래도 저장할까요?' : ''},
+  company: {arr: 'companies', title: '기업', def: () => ({type: '채용'}), fields: () => [
+    {k: 'name', label: '기업명', req: 1, half: 1}, {k: 'job', label: '모집 직무', half: 1},
+    {k: 'type', label: '구분', type: 'select', options: CTYPE, half: 1}, {k: 'url', label: '공고 링크(URL)', half: 1},
+    {k: 'openDate', label: '모집 시작일', type: 'date', half: 1}, {k: 'closeDate', label: '모집 마감일', type: 'date', half: 1},
+    {k: 'memo', label: '메모(자격요건·우대사항 등)', type: 'textarea', rows: 4}],
+    check: v => { const u = fixUrl(v.url); if (u === null) return '공고 링크는 웹 주소(http 또는 https)만 입력할 수 있습니다.'; v.url = u;
+      if (v.openDate && v.closeDate && v.openDate > v.closeDate) return '모집 시작일이 마감일보다 늦습니다.'; return ''; }},
+  app: {arr: 'apps', title: '지원', def: () => ({status: '준비중', practice: '해당없음', convert: '해당없음'}), fields: (v = {}) => [
+    {k: 'studentId', label: '학생', type: 'select', options: optsS(), req: 1}, {k: 'companyId', label: '기업', type: 'select', options: optsC(), req: 1},
+    {k: 'status', label: '진행 상태', type: 'select', options: v.status === '불합격' ? [...STATUS, '불합격'] : STATUS},
+    {k: 'practice', label: '현장실습', type: 'select', options: PRACTICE, half: 1}, {k: 'convert', label: '채용전환', type: 'select', options: CONVERT, half: 1},
+    {k: 'submitDate', label: '서류 제출 마감일 (비우면 기업 모집 마감일)', type: 'date', half: 1}, {k: 'interviewDate', label: '면접일', type: 'date', half: 1},
+    {k: 'practiceStart', label: '현장실습 시작일', type: 'date', half: 1}, {k: 'practiceEnd', label: '현장실습 종료일', type: 'date', half: 1},
+    {k: 'memo', label: '메모', type: 'textarea', rows: 3}],
+    check: (v, id) => {
+      if (S.apps.some(a => a.id !== id && a.studentId === v.studentId && a.companyId === v.companyId)) return '이미 같은 학생·기업의 지원이 있습니다.';
+      if (v.practiceStart && v.practiceEnd && v.practiceEnd < v.practiceStart) return '현장실습 종료일이 시작일보다 빠릅니다.';
+      if (!v.submitDate && !byId(S.apps, id)) { const c = byId(S.companies, v.companyId); if (c && c.closeDate) v.submitDate = c.closeDate; }
+      return ''; }},
+  counsel: {arr: 'counsels', title: '상담 기록', def: () => ({date: todayStr()}), fields: () => [
+    {k: 'date', label: '상담일', type: 'date', req: 1, half: 1}, {k: 'companyId', label: '관련 기업', type: 'select', options: optsC(true), half: 1},
+    {k: 'content', label: '상담 내용', type: 'textarea', rows: 7, req: 1}, {k: 'memo', label: '지도 메모(다음에 할 일)', type: 'textarea', rows: 3}]},
+  essay: {arr: 'essays', title: '자기소개서', fields: () => [
+    {k: 'title', label: '제목/문항', req: 1, half: 1}, {k: 'companyId', label: '관련 기업', type: 'select', options: optsC(true), half: 1},
+    {k: 'body', label: '본문', type: 'textarea', rows: 12}, {k: 'memo', label: '지도 메모(첨삭 의견)', type: 'textarea', rows: 3}]},
+  qa: {arr: 'qas', title: '면접 문답', fields: () => [
+    {k: 'companyId', label: '관련 기업', type: 'select', options: optsC(true)},
+    {k: 'question', label: '질문', type: 'textarea', rows: 2, req: 1}, {k: 'answer', label: '학생 답변', type: 'textarea', rows: 6},
+    {k: 'memo', label: '지도 메모', type: 'textarea', rows: 3}]},
+};
+
+function openForm({title, fields, values = {}, onSave}) {
+  const dls = fields.filter(f => f.dl).map(f => `<datalist id="dl_${f.k}">${f.dl.map(x => `<option value="${esc(x)}">`).join('')}</datalist>`).join('');
+  const inner = fields.map(f => {
+    const v = values[f.k] ?? '';
+    let input;
+    if (f.type === 'textarea') input = `<textarea name="${f.k}" rows="${f.rows || 4}" placeholder="${esc(f.ph || PH[f.k] || '')}">${esc(v)}</textarea>`;
+    else if (f.type === 'select') input = `<select name="${f.k}">${f.options.map(o => { const [val, lab] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}" ${val == v ? 'selected' : ''}>${esc(lab)}</option>`; }).join('')}</select>`;
+    else input = `<input name="${f.k}" type="${f.type || 'text'}" value="${esc(v)}" placeholder="${esc(f.ph || PH[f.k] || '')}" ${f.dl ? `list="dl_${f.k}"` : ''} ${f.type === 'number' ? 'min="0"' : ''}>`;
+    return `<label class="${f.half ? 'half' : ''}"><span>${f.label}${f.req ? ' <b style="color:var(--red)">*</b>' : ''}</span>${input}</label>`;
+  }).join('');
+  $('#modal').innerHTML = `<div class="overlay"><form class="dlg"><h3>${title}</h3><div class="grid">${inner}</div>${dls}<div class="row end"><span class="sub" style="margin-right:auto"><b style="color:var(--red)">*</b> 필수 입력</span><button type="button" class="btn" data-act="closeModal">취소</button><button class="btn pri">저장</button></div></form></div>`;
+  const form = $('#modal form');
+  formDirty = false;
+  form.addEventListener('input', () => { formDirty = true; }); form.addEventListener('change', () => { formDirty = true; });
+  form.onsubmit = e => {
+    e.preventDefault();
+    const o = {};
+    for (const f of fields) {
+      o[f.k] = form.elements[f.k].value.trim();
+      if (f.req && !o[f.k]) { toast(`'${f.label}'을(를) 입력해 주세요.`); form.elements[f.k].focus(); return; }
+      if (f.type === 'date' && !okDate(o[f.k])) { toast(`날짜를 확인해 주세요. (${f.label})`); form.elements[f.k].focus(); return; }
+    }
+    if (onSave(o) !== false) { formDirty = false; closeModal(true); }
+  };
+  const first = form.querySelector('input,textarea,select'); if (first) first.focus();
+}
+const closeModal = force => {
+  if (force !== true && formDirty && $('#modal').innerHTML && !confirm('작성 중인 내용이 있습니다. 저장하지 않고 닫을까요?')) return false;
+  formDirty = false; $('#modal').innerHTML = ''; return true;
+};
+
+function addEnt(name, preset = {}) {
+  if (name === 'app' && (!S.students.length || !S.companies.length)) return toast(!S.students.length ? '먼저 학생을 등록해 주세요.' : '먼저 기업·공고를 등록해 주세요.');
+  const E = ENT[name];
+  openForm({title: E.title + ' 추가', fields: E.fields(preset), values: {...(E.def ? E.def() : {}), ...preset}, onSave: v => {
+    const rec = {id: uid(), ...(E.def ? E.def() : {}), ...preset, ...v, createdAt: nowISO(), updatedAt: nowISO()};
+    const err = E.check && E.check(rec, rec.id); if (err) { toast(err); return false; }
+    const w = E.warn && E.warn(rec, rec.id); if (w && !confirm(w)) return false;
+    S[E.arr].push(rec); commit();
+  }});
+}
+function editEnt(name, id) {
+  const E = ENT[name], rec = byId(S[E.arr], id); if (!rec) return;
+  openForm({title: E.title + ' 수정', fields: E.fields(rec), values: rec, onSave: v => {
+    const cur = byId(S[E.arr], id); if (!cur) { toast('이미 삭제된 기록이라 저장하지 않았습니다.'); return true; }
+    const next = {...cur, ...v};
+    const err = E.check && E.check(next, id); if (err) { toast(err); return false; }
+    const w = E.warn && E.warn(next, id); if (w && !confirm(w)) return false;
+    Object.assign(cur, next, {updatedAt: nowISO()}); commit();
+  }});
+}
+const labelOf = (name, r) => ({student: () => sLabel(r), company: () => r.name + (r.job ? ' · ' + r.job : ''), app: () => (byId(S.students, r.studentId)?.name || '?') + ' · ' + (cName(r.companyId) || '?'),
+  counsel: () => r.date + ' 상담', essay: () => r.title, qa: () => 'Q. ' + String(r.question).slice(0, 30)})[name]();
+function delEnt(name, id) {
+  const E = ENT[name], rec = byId(S[E.arr], id); if (!rec) return;
+  const mine = k => S[k].filter(x => x.studentId === id).length;
+  let msg = `이 ${E.title}을(를) 삭제할까요? (휴지통에서 되돌릴 수 있습니다)`;
+  if (name === 'student') msg = `'${rec.name}' 학생과 함께 지원 ${mine('apps')}건, 상담 ${mine('counsels')}건, 자기소개서 ${mine('essays')}건, 면접 문답 ${mine('qas')}건이 삭제됩니다. (휴지통에서 되돌릴 수 있습니다) 계속할까요?`;
+  if (name === 'company') msg = `'${rec.name}' 기업과 지원 기록 ${S.apps.filter(x => x.companyId === id).length}건이 삭제됩니다. (자소서·문답·상담은 '기업 무관'으로 남습니다. 휴지통에서 되돌릴 수 있습니다) 계속할까요?`;
+  if (!confirm(msg)) return;
+  const tr = {id: uid(), kind: name, label: labelOf(name, rec), deletedAt: nowISO(), items: {}, cleared: [], refId: id};
+  const take = (k, fn) => { const out = S[k].filter(fn); if (out.length) { tr.items[k] = out; S[k] = S[k].filter(x => !fn(x)); } };
+  take(E.arr, x => x.id === id);
+  if (name === 'student') for (const k of ['apps', 'counsels', 'essays', 'qas']) take(k, x => x.studentId === id);
+  if (name === 'company') { take('apps', x => x.companyId === id); for (const k of ['counsels', 'essays', 'qas']) S[k].forEach(x => { if (x.companyId === id) { tr.cleared.push([k, x.id]); x.companyId = ''; } }); }
+  S.trash.push(tr); commit(); toast('휴지통으로 옮겼습니다.');
+  if (name === 'student' && location.hash.startsWith('#/student/')) location.hash = '#/students';
+  if (name === 'company' && location.hash.startsWith('#/company/')) location.hash = '#/companies';
+}
+function restoreTrash(id) {
+  const tr = byId(S.trash, id); if (!tr) return;
+  const it = tr.items, has = (k, i) => S[k].some(x => x.id === i) || (it[k] || []).some(x => x.id === i);
+  if (['apps', 'counsels', 'essays', 'qas'].some(k => (it[k] || []).some(x => !has('students', x.studentId)))) return toast('먼저 삭제된 학생을 휴지통에서 되돌려 주세요.');
+  let skipped = 0;
+  for (const k of Object.keys(it)) for (const r of it[k]) {
+    if (S[k].some(x => x.id === r.id)) continue;
+    if (k === 'apps' && (!has('companies', r.companyId) || S.apps.some(x => x.studentId === r.studentId && x.companyId === r.companyId))) { skipped++; continue; }
+    S[k].push(r);
+  }
+  for (const k of ['counsels', 'essays', 'qas']) (it[k] || []).forEach(r => { if (r.companyId && !byId(S.companies, r.companyId)) r.companyId = ''; });
+  if (tr.kind === 'company') (tr.cleared || []).forEach(([k, rid]) => { const x = byId(S[k], rid); if (x && !x.companyId) x.companyId = tr.refId; });
+  S.trash = S.trash.filter(x => x.id !== id); commit();
+  toast(skipped ? `되돌렸습니다. (기업이 없거나 중복이라 지원 ${skipped}건은 제외)` : '되돌렸습니다.');
+}
+function integrity() {
+  const out = [], sid = new Set(S.students.map(s => s.id)), cid = new Set(S.companies.map(c => c.id));
+  const n = (k, fn) => S[k].filter(fn).length;
+  const a = n('apps', x => !sid.has(x.studentId) || !cid.has(x.companyId)); if (a) out.push(`학생 또는 기업이 없는 지원 ${a}건`);
+  for (const [k, l] of [['counsels', '상담 기록'], ['essays', '자기소개서'], ['qas', '면접 문답']]) { const m = n(k, x => !sid.has(x.studentId)); if (m) out.push(`학생이 없는 ${l} ${m}건`); }
+  const ids = ['students', 'companies', 'apps', 'counsels', 'essays', 'qas'].flatMap(k => S[k].map(x => x.id)); const d = ids.length - new Set(ids).size; if (d) out.push(`중복된 ID ${d}건`);
+  return out;
+}
+
+/* ===== 복사 / CSV / 백업 ===== */
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
+  toast('클립보드에 복사했습니다.');
+}
+const counselText = c => `■ ${c.date}${c.companyId ? ' | 관련 기업: ' + cName(c.companyId) : ''}\n${c.content}${c.memo ? '\n[지도 메모] ' + c.memo : ''}`;
+const essayText = e => `[${e.title}]${e.companyId ? ' (' + cName(e.companyId) + ')' : ''}\n${e.body || ''}`;
+const qaText = q => `Q. ${q.question}\nA. ${q.answer || ''}${q.memo ? '\n[지도 메모] ' + q.memo : ''}`;
+function allCounselText(sid) {
+  const s = byId(S.students, sid);
+  const list = S.counsels.filter(c => c.studentId === sid).sort((a, b) => a.date.localeCompare(b.date));
+  return `[상담 기록] ${sLabel(s)}${s.teacher ? ' (담임: ' + s.teacher + ')' : ''}\n\n` + list.map(counselText).join('\n\n');
+}
+function csv(rows) { return '﻿' + rows.map(r => r.map(v => { v = String(v ?? ''); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')).join('\r\n'); }
+function download(name, text, mime) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type: mime || 'text/csv;charset=utf-8'})); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+function csvStudents(list) {
+  const rows = [['학년', '학급', '번호', '이름', '담임', '희망분야', '지원 건수', '진행 상태', '최근 상담일']];
+  list.sort(sortStu).forEach(s => { const as = S.apps.filter(a => a.studentId === s.id); const cs = S.counsels.filter(c => c.studentId === s.id).map(c => c.date).sort().pop() || '';
+    rows.push([s.grade, s.cls, s.num, s.name, s.teacher, s.field, as.length, as.map(a => cName(a.companyId) + ':' + a.status).join(' / '), cs]); });
+  download(`학생현황_${todayStr()}.csv`, csv(rows));
+}
+function csvApps(list) {
+  const rows = [['학년', '학급', '번호', '이름', '담임', '기업', '직무', '서류 제출 마감일', '면접일', '진행 상태', '현장실습', '채용전환', '실습 시작일', '실습 종료일', '메모']];
+  sortApps(list).forEach(a => { const s = byId(S.students, a.studentId) || {}, c = byId(S.companies, a.companyId) || {};
+    rows.push([s.grade, s.cls, s.num, s.name, s.teacher, c.name, c.job, a.submitDate, a.interviewDate, a.status, a.practice, a.convert, a.practiceStart, a.practiceEnd, a.memo]); });
+  download(`지원현황_${todayStr()}.csv`, csv(rows));
+}
+function csvCounsels() {
+  const rows = [['상담일', '학년', '학급', '번호', '이름', '관련 기업', '상담 내용', '지도 메모']];
+  [...S.counsels].sort((a, b) => a.date.localeCompare(b.date)).forEach(c => { const s = byId(S.students, c.studentId) || {}; rows.push([c.date, s.grade, s.cls, s.num, s.name, cName(c.companyId), c.content, c.memo]); });
+  download(`상담기록_${todayStr()}.csv`, csv(rows));
+}
+function backup() {
+  S.meta.lastBackup = new Date().toISOString(); save();
+  download(`취업상담_백업_${todayStr()}.json`, JSON.stringify({app: 'job-counsel', version: 1, exportedAt: S.meta.lastBackup, data: S}, null, 1), 'application/json');
+  render();
+}
+function restore(file) {
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const j = JSON.parse(r.result), d = j.data || j;
+      if (!Array.isArray(d.students) || !Array.isArray(d.apps)) throw 0;
+      if (!confirm(`백업 파일(학생 ${d.students.length}명, 지원 ${d.apps.length}건)로 복원합니다.\n지금 저장된 자료는 교체됩니다. (복원 직후에는 '복원 전 자료로 되돌리기'가 가능합니다) 계속할까요?`)) return;
+      idbSet('prev', S).then(() => { hasPrev = true; }).catch(() => {});
+      S = normalize(d); commit(); toast('복원했습니다.'); checkMigrate();
+    } catch (e) { toast('올바른 백업 파일이 아닙니다.'); }
+  };
+  r.readAsText(file);
+}
+async function undoRestore() {
+  const p = await idbGet('prev').catch(() => null); if (!p) return toast('되돌릴 자료가 없습니다.');
+  if (!confirm('복원 직전의 자료로 되돌립니다. 지금 자료는 교체됩니다. 계속할까요?')) return;
+  await idbSet('prev', S); S = normalize(p); commit(); toast('복원 전 자료로 되돌렸습니다.');
+}
+
+/* ===== 필터 ===== */
+const ui = {s: {}, a: {}, c: {}, fopen: false};
+function fbar(key, o = {}) {
+  const f = ui[key];
+  const uniq = fn => [...new Set(S.students.map(fn).filter(Boolean))].sort(cmpKo);
+  const sel = (p, arr, all) => `<select data-f="${key}.${p}"><option value="">${all}</option>${arr.map(x => { const [v, l] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(v)}" ${f[p] === String(v) ? 'selected' : ''}>${esc(l)}</option>`; }).join('')}</select>`;
+  const nf = Object.entries(f).filter(([k, v]) => k !== 'q' && v).length;
+  let h = `<div class="filters ${ui.fopen ? 'open' : ''}"><button class="btn mob" data-act="toggleF" aria-expanded="${ui.fopen ? 'true' : 'false'}">🔍 필터·검색${nf ? ` (${nf}개 적용 중)` : ''} ${ui.fopen ? '▲' : '▼'}</button>`;
+  if (o.type) h += sel('type', CTYPE, '전체 구분');
+  if (!o.noStu) h += sel('grade', uniq(s => String(s.grade)).map(g => [g, g + '학년']), '전체 학년') + sel('cls', uniq(s => String(s.cls)).map(g => [g, g + '반']), '전체 학급') + sel('teacher', uniq(s => s.teacher), '전체 담임');
+  if (!o.noCo) h += sel('company', optsC(), '전체 기업');
+  if (!o.noSt) h += sel('status', S.apps.some(a => a.status === '불합격') ? [...STATUS, '불합격'] : STATUS, '전체 상태');
+  if (o.practice) h += sel('practice', PRACTICE.slice(1), '현장실습 전체') + sel('convert', CONVERT.slice(1), '채용전환 전체');
+  if (o.sort) h += `<select data-f="${key}.sort"><option value="">번호순</option><option value="일정" ${f.sort === '일정' ? 'selected' : ''}>다가오는 일정순</option></select>`;
+  h += `<input id="q_${key}" data-f="${key}.q" placeholder="${o.ph || '이름 검색'}" value="${esc(f.q || '')}">`;
+  return h + `<button class="btn sm" data-act="resetf" data-key="${key}">초기화</button></div>`;
+}
+function stuMatch(s, f) { return (!f.grade || String(s.grade) === f.grade) && (!f.cls || String(s.cls) === f.cls) && (!f.teacher || s.teacher === f.teacher); }
+const filteredStudents = f => S.students.filter(s => stuMatch(s, f) && (!f.q || (s.name + ' ' + (s.field || '')).includes(f.q)) &&
+  (!(f.company || f.status) || S.apps.some(a => a.studentId === s.id && (!f.company || a.companyId === f.company) && (!f.status || a.status === f.status))));
+const filteredApps = f => S.apps.filter(a => { const s = byId(S.students, a.studentId), c = byId(S.companies, a.companyId); if (!s || !c) return false;
+  return stuMatch(s, f) && (!f.company || a.companyId === f.company) && (!f.status || a.status === f.status) && (!f.practice || a.practice === f.practice) && (!f.convert || a.convert === f.convert) && (!f.q || (s.name + c.name).includes(f.q)); });
+
+/* ===== 화면 ===== */
+const empty = (t, btn) => `<div class="empty">${t}${btn ? '<br><br>' + btn : ''}</div>`;
+const NAV = [['#/', '대시보드', '🏠', '홈'], ['#/students', '학생', '🎓', '학생'], ['#/companies', '기업·공고', '🏢', '기업'], ['#/schedule', '일정·지원 현황', '📅', '일정'], ['#/trash', '휴지통', '🗑️', '휴지통'], ['#/settings', '백업·내보내기', '💾', '설정']];
+
+function vDash() {
+  const t = todayStr(), lim = addDays(t, 14), up = [];
+  S.apps.forEach(a => appEvents(a).forEach(([d, l]) => { if (d >= t && d <= lim) up.push({d, l, a}); }));
+  S.companies.forEach(c => { if (c.closeDate && c.closeDate >= t && c.closeDate <= lim) up.push({d: c.closeDate, l: '모집 마감', c}); });
+  up.sort((x, y) => x.d.localeCompare(y.d));
+  const cnt = st => S.apps.filter(a => a.status === st).length, legacy = S.apps.filter(a => a.status === '불합격');
+  const bars = legacy.length ? [...STATUS, '불합격'] : STATUS, max = Math.max(1, ...bars.map(cnt));
+  const lb = S.meta.lastBackup, days = lb ? Math.floor((Date.now() - new Date(lb)) / 864e5) : null;
+  const warn = S.students.length && (days === null || days >= 7) ? `<div class="warn">⚠ ${days === null ? '아직 백업한 적이 없습니다.' : `마지막 백업이 ${days}일 전입니다.`} 자료는 이 브라우저에만 저장되므로 <a href="#/settings">백업</a>을 받아 두세요.</div>` : '';
+  const probs = integrity(), pw = probs.length ? `<div class="warn">⚠ 점검이 필요한 자료가 있습니다: ${probs.map(esc).join(', ')}</div>` : '';
+  const d0 = S.students.length > 0, d1 = S.companies.length > 0, d2 = S.apps.length > 0, first = !d0 ? 0 : !d1 ? 1 : !d2 ? 2 : 3;
+  const sample = d2 ? '' : `<div class="card guide"><h3>처음이라면 이 순서로 시작하세요</h3><div class="sub">세 단계를 마치면 일정과 알림이 자동으로 나타납니다.</div><ol class="steps">
+    <li class="${d0 ? 'done' : ''}"><div><b>학생 등록</b><span class="sub">지도할 학생의 학년·반·이름을 입력합니다.</span></div><button class="btn ${first === 0 ? 'pri' : ''}" data-act="addEnt" data-e="student">+ 학생 추가</button></li>
+    <li class="${d1 ? 'done' : d0 ? '' : 'wait'}"><div><b>기업·공고 등록</b><span class="sub">모집 직무와 마감일을 입력합니다.</span></div><button class="btn ${first === 1 ? 'pri' : ''}" data-act="addEnt" data-e="company">+ 기업 추가</button></li>
+    <li class="${d2 ? 'done' : d0 && d1 ? '' : 'wait'}"><div><b>학생을 기업에 연결</b><span class="sub">${d0 && d1 ? '지원한 학생과 기업을 고르면 일정 관리가 시작됩니다.' : '앞의 두 단계를 먼저 마쳐 주세요.'}</span></div><button class="btn ${first === 2 ? 'pri' : ''}" data-act="addEnt" data-e="app" ${d0 && d1 ? '' : 'disabled'}>+ 지원 추가</button></li></ol>
+    ${!hasData() ? '<p class="sub" style="margin:var(--s2) 0 0">먼저 둘러보고 싶다면 <button class="btn sm" data-act="sample">샘플 데이터로 체험하기</button></p>' : ''}</div>`;
+  const late = S.apps.filter(a => a.status === '준비중' && a.submitDate && a.submitDate < t).sort((x, y) => x.submitDate.localeCompare(y.submitDate));
+  const chk = S.apps.filter(a => a.status === '면접예정' && a.interviewDate && a.interviewDate < t).sort((x, y) => x.interviewDate.localeCompare(y.interviewDate));
+  const alertTable = (list, key) => `<table><tbody>${list.map(a => { const s = byId(S.students, a.studentId), c = byId(S.companies, a.companyId); return s && c ? `<tr><td>${a[key]}<br><span class="dd" style="color:var(--red)">${dday(a[key])}</span></td><td><a href="#/prep/${a.id}">${esc(s.name)}</a><br><span class="sub">${s.grade}-${s.cls} · ${esc(s.teacher || '')}</span></td><td>${esc(c.name)}<br><span class="sub">${esc(c.job || '')}</span></td><td><a class="btn sm" href="#/prep/${a.id}">상태 바꾸기</a></td></tr>` : ''; }).join('')}</tbody></table>`;
+  const alerts = (late.length ? `<div class="card alert"><h3>⏰ 기한 지남 (${late.length}) <span class="sub">서류 제출 마감이 지났는데 아직 '준비중'입니다</span></h3>${alertTable(late, 'submitDate')}</div>` : '')
+    + (chk.length ? `<div class="card alert"><h3>📋 결과 확인 필요 (${chk.length}) <span class="sub">면접일이 지났는데 아직 '면접예정'입니다</span></h3>${alertTable(chk, 'interviewDate')}</div>` : '')
+    + (legacy.length ? `<div class="card alert"><h3>구분이 필요한 불합격 (${legacy.length})</h3><p class="sub">이전 자료의 '불합격'입니다. 어느 단계에서 탈락했는지 골라 주세요.</p><table><tbody>${legacy.map(a => { const s = byId(S.students, a.studentId); return `<tr><td>${esc(s ? s.name : '?')}</td><td>${esc(cName(a.companyId))}</td><td style="white-space:nowrap"><button class="btn sm" data-act="setStatus" data-id="${a.id}" data-v="서류탈락">서류 탈락</button> <button class="btn sm" data-act="setStatus" data-id="${a.id}" data-v="면접탈락">면접 탈락</button> <button class="btn sm" data-act="setStatus" data-id="${a.id}" data-v="지원포기">지원 포기</button></td></tr>`; }).join('')}</tbody></table></div>` : '');
+  return `<div class="head"><div><h2>대시보드</h2><div class="sub">오늘 ${t}</div></div></div>${warn}${pw}${sample}${alerts}
+  <div class="cards">
+    <a class="stat" href="#/students"><b>${S.students.length}</b><span>학생</span></a><a class="stat" href="#/companies"><b>${S.companies.length}</b><span>기업·공고</span></a>
+    <a class="stat" href="#/schedule"><b>${S.apps.length}</b><span>지원 건수</span></a><a class="stat" href="#/schedule"><b>${cnt('최종합격')}</b><span>최종 합격 (지원 건수)</span></a>
+    <a class="stat" href="#/schedule"><b>${S.apps.filter(a => a.practice === '현장실습 중').length}</b><span>현장실습 중</span></a><a class="stat" href="#/schedule"><b>${S.apps.filter(a => a.convert === '전환 확정').length}</b><span>채용전환 확정</span></a>
+  </div>
+  <div class="two"><div class="card"><h3>앞으로 14일 일정</h3>${up.length ? `<table><tbody>${up.map(u => { if (u.c) return `<tr><td>${u.d}<br><span class="dd">${dday(u.d)}</span></td><td><span class="badge">${u.l}</span></td><td><a href="#/company/${u.c.id}">${esc(u.c.name)}</a><br><span class="sub">${esc(u.c.job || '')}</span></td></tr>`; const s = byId(S.students, u.a.studentId), c = byId(S.companies, u.a.companyId); return s && c ? `<tr><td>${u.d}<br><span class="dd">${dday(u.d)}</span></td><td><span class="badge">${u.l}</span></td><td><a href="#/prep/${u.a.id}">${esc(s.name)}</a><br><span class="sub">${esc(c.name)}</span></td></tr>` : ''; }).join('')}</tbody></table>` : empty('예정된 서류 마감·면접·현장실습·모집 마감이 없습니다.')}</div>
+  <div class="card"><h3>진행 상태별 지원</h3>${bars.map(st => `<div class="bar"><span>${st}</span><i style="width:${cnt(st) / max * 70}%"></i><b>${cnt(st)}</b></div>`).join('')}</div></div>`;
+}
+
+function vStudents() {
+  const f = ui.s, nd = s => S.apps.filter(a => a.studentId === s.id).map(nextInfo).filter(n => n && !n.past).map(n => n.d).sort()[0] || '9999';
+  const list = filteredStudents(f).sort((a, b) => f.sort === '일정' ? (nd(a).localeCompare(nd(b)) || sortStu(a, b)) : sortStu(a, b));
+  const rows = list.map(s => { const as = S.apps.filter(a => a.studentId === s.id), last = S.counsels.filter(c => c.studentId === s.id).map(c => c.date).sort().pop();
+    return `<tr><td>${s.grade}-${s.cls}-${s.num || ''}</td><td><a href="#/student/${s.id}">${esc(s.name)}</a></td><td>${esc(s.teacher || '')}</td><td>${esc(s.field || '')}</td>
+    <td>${as.map(a => `<span class="badge b-${a.status}" title="${esc(cName(a.companyId))}">${esc(cName(a.companyId))} · ${a.status}</span>`).join('') || '<span class="sub">-</span>'}</td><td>${last || '<span class="sub">-</span>'}</td></tr>`; }).join('');
+  return `<div class="head"><div><h2>학생</h2><div class="sub">${list.length}명 / 전체 ${S.students.length}명</div></div><div class="sp"></div>
+    <button class="btn" data-act="csvStu">CSV 내보내기</button><button class="btn pri" data-act="addEnt" data-e="student">+ 학생 추가</button></div>
+    ${fbar('s', {ph: '이름·희망분야 검색', sort: 1})}
+    ${list.length ? `<div class="tw"><table><thead><tr><th>학년-반-번호</th><th>이름</th><th>담임</th><th>희망 분야</th><th>지원 현황</th><th>최근 상담</th></tr></thead><tbody>${rows}</tbody></table></div>` : (S.students.length ? empty('조건에 맞는 학생이 없습니다. 필터를 초기화해 보세요.') : empty('아직 등록된 학생이 없습니다.', '<button class="btn pri" data-act="addEnt" data-e="student">+ 학생 추가</button>'))}`;
+}
+
+const counselCard = c => `<div class="item"><div class="top"><b>${c.date}</b>${c.companyId ? `<span class="badge">${esc(cName(c.companyId))}</span>` : ''}<span class="sp"></span><span class="sub">${stampText(c)}</span>${actBtns('counsel', c.id)}</div><div class="body">${esc(c.content)}</div>${c.memo ? `<div class="memo">📌 ${esc(c.memo)}</div>` : ''}</div>`;
+const essayCard = e => `<div class="item"><div class="top"><b>${esc(e.title)}</b>${e.companyId ? `<span class="badge">${esc(cName(e.companyId))}</span>` : ''}<span class="sp"></span><span class="sub">${stampText(e)}</span>${actBtns('essay', e.id)}</div><div class="body">${esc(e.body || '')}</div><div class="sub" style="margin-top:4px">${charInfo(e.body)}</div>${e.memo ? `<div class="memo">📌 ${esc(e.memo)}</div>` : ''}</div>`;
+const qaCard = q => `<div class="item"><div class="top"><b>Q. ${esc(q.question)}</b>${q.companyId ? `<span class="badge">${esc(cName(q.companyId))}</span>` : ''}<span class="sp"></span><span class="sub">${stampText(q)}</span>${actBtns('qa', q.id)}</div><div class="body">${esc(q.answer || '(답변 없음)')}</div>${q.memo ? `<div class="memo">📌 ${esc(q.memo)}</div>` : ''}</div>`;
+const actBtns = (e, id) => `<button class="btn sm" data-act="copy" data-e="${e}" data-id="${id}">복사</button><button class="btn sm" data-act="editEnt" data-e="${e}" data-id="${id}">수정</button><button class="btn sm red" data-act="delEnt" data-e="${e}" data-id="${id}">삭제</button>`;
+const byDateDesc = (a, b) => b.date.localeCompare(a.date);
+
+function vStudent(id, tab) {
+  const s = byId(S.students, id); if (!s) return empty('학생을 찾을 수 없습니다.');
+  tab = tab || 'counsel';
+  const mine = k => S[k].filter(x => x.studentId === id);
+  const TABS = [['counsel', `상담 이력 (${mine('counsels').length})`], ['essay', `자기소개서 (${mine('essays').length})`], ['qa', `면접 문답 (${mine('qas').length})`], ['apps', `지원 현황 (${mine('apps').length})`]];
+  const pre = `data-sid="${id}"`;
+  let body = '';
+  if (tab === 'counsel') { const l = mine('counsels').sort(byDateDesc);
+    body = `<div class="head"><button class="btn pri" data-act="addEnt" data-e="counsel" ${pre}>+ 상담 기록</button><button class="btn" data-act="copyAll" data-id="${id}">전체 복사</button></div>${l.map(counselCard).join('') || empty('상담 기록이 없습니다.')}`; }
+  if (tab === 'essay') { const l = mine('essays');
+    body = `<div class="head"><button class="btn pri" data-act="addEnt" data-e="essay" ${pre}>+ 자기소개서</button></div>${l.map(essayCard).join('') || empty('자기소개서가 없습니다.')}`; }
+  if (tab === 'qa') { const l = mine('qas');
+    body = `<div class="head"><button class="btn pri" data-act="addEnt" data-e="qa" ${pre}>+ 면접 문답</button></div>${l.map(qaCard).join('') || empty('면접 문답이 없습니다.')}`; }
+  if (tab === 'apps') { const l = sortApps(mine('apps'));
+    body = `<div class="head"><button class="btn pri" data-act="addEnt" data-e="app" ${pre}>+ 지원 추가</button></div>${l.length ? `<div class="tw"><table><thead><tr><th>기업</th><th>다음 일정</th><th>서류 제출 마감일</th><th>면접일</th><th>상태</th><th></th></tr></thead><tbody>${l.map(a => `<tr><td><a href="#/prep/${a.id}">${esc(cName(a.companyId))}</a><br><span class="sub">${esc(byId(S.companies, a.companyId)?.job || '')}</span></td><td>${nextCell(a)}</td><td>${a.submitDate || '-'}</td><td>${a.interviewDate || '-'}</td><td>${statusBadge(a)}${extraBadges(a)}</td><td style="white-space:nowrap"><a class="btn sm" href="#/prep/${a.id}">준비 화면</a> <button class="btn sm" data-act="editEnt" data-e="app" data-id="${a.id}">수정</button> <button class="btn sm red" data-act="delEnt" data-e="app" data-id="${a.id}">삭제</button></td></tr>`).join('')}</tbody></table></div>` : empty('지원 내역이 없습니다.')}`; }
+  return `<div class="head"><div><a href="#/students" class="sub">← 학생 목록</a><h2>${esc(s.name)}</h2><div class="sub">${sLabel(s).replace(s.name, '').trim()}${s.teacher ? ' · 담임 ' + esc(s.teacher) : ''}${s.field ? ' · 희망 ' + esc(s.field) : ''}</div></div><div class="sp"></div>
+    <button class="btn" data-act="editEnt" data-e="student" data-id="${id}">정보 수정</button><button class="btn red" data-act="delEnt" data-e="student" data-id="${id}">삭제</button></div>
+    ${s.note ? `<div class="card" style="white-space:pre-wrap">${esc(s.note)}</div>` : ''}
+    <div class="tabs">${TABS.map(([k, l]) => `<a href="#/student/${id}/${k}" class="${k === tab ? 'on' : ''}">${l}</a>`).join('')}</div>${body}`;
+}
+
+function vCompanies() {
+  const f = ui.c, t = todayStr();
+  let list = S.companies.filter(c => (!f.type || c.type === f.type) && (!f.q || (c.name + (c.job || '')).includes(f.q)));
+  const g = c => !c.closeDate ? 2 : c.closeDate >= t ? 0 : 1;
+  list.sort((a, b) => g(a) - g(b) || (g(a) === 1 ? b.closeDate.localeCompare(a.closeDate) : (a.closeDate || '').localeCompare(b.closeDate || '')) || cmpKo(a.name, b.name));
+  const rows = list.map(c => `<tr><td><a href="#/company/${c.id}">${esc(c.name)}</a></td><td>${esc(c.job || '')}</td><td><span class="badge">${esc(c.type)}</span></td>
+    <td>${c.openDate || ''} ~ ${c.closeDate || ''} ${c.closeDate ? `<span class="dd ${c.closeDate < t ? 'past' : ''}">${dday(c.closeDate)}</span>` : ''}</td><td>${S.apps.filter(a => a.companyId === c.id).length}명</td></tr>`).join('');
+  return `<div class="head"><div><h2>기업·공고</h2><div class="sub">${list.length}곳</div></div><div class="sp"></div><button class="btn pri" data-act="addEnt" data-e="company">+ 기업 추가</button></div>
+    ${fbar('c', {type: 1, noStu: 1, noCo: 1, noSt: 1, ph: '기업·직무 검색'})}
+    ${list.length ? `<div class="tw"><table><thead><tr><th>기업</th><th>직무</th><th>구분</th><th>모집 기간</th><th>지원</th></tr></thead><tbody>${rows}</tbody></table></div>` : (S.companies.length ? empty('조건에 맞는 기업이 없습니다.') : empty('아직 등록된 기업·공고가 없습니다.', '<button class="btn pri" data-act="addEnt" data-e="company">+ 기업 추가</button>'))}`;
+}
+
+function vCompany(id) {
+  const c = byId(S.companies, id); if (!c) return empty('기업을 찾을 수 없습니다.');
+  const l = sortApps(S.apps.filter(a => a.companyId === id));
+  return `<div class="head"><div><a href="#/companies" class="sub">← 기업 목록</a><h2>${esc(c.name)}</h2><div class="sub">${esc(c.job || '')} · ${esc(c.type)}</div></div><div class="sp"></div>
+    ${safeUrl(c.url) ? `<a class="btn" href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener">공고 열기 ↗</a>` : ''}<button class="btn" data-act="copyCo" data-id="${id}">복사해서 새 공고</button><button class="btn" data-act="editEnt" data-e="company" data-id="${id}">수정</button><button class="btn red" data-act="delEnt" data-e="company" data-id="${id}">삭제</button></div>
+    <div class="card"><dl class="kv"><dt>모집 기간</dt><dd>${c.openDate || '-'} ~ ${c.closeDate || '-'} ${c.closeDate ? `<span class="dd">${dday(c.closeDate)}</span>` : ''}</dd><dt>공고 링크</dt><dd>${safeUrl(c.url) ? `<a href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener">${esc(c.url)}</a>` : '-'}</dd><dt>메모</dt><dd style="white-space:pre-wrap">${esc(c.memo || '-')}</dd></dl></div>
+    <div class="head"><h3 style="margin:0">지원 학생 (${l.length})</h3><div class="sp"></div><button class="btn pri" data-act="addEnt" data-e="app" data-cid="${id}">+ 학생 지원 추가</button></div>
+    ${l.length ? `<div class="tw"><table><thead><tr><th>학생</th><th>다음 일정</th><th>상태</th><th></th></tr></thead><tbody>${l.map(a => { const s = byId(S.students, a.studentId); return s ? `<tr><td><a href="#/student/${s.id}">${esc(s.name)}</a><br><span class="sub">${s.grade}-${s.cls}-${s.num || ''} · ${esc(s.teacher || '')}</span></td><td>${nextCell(a)}</td><td>${statusBadge(a)}${extraBadges(a)}</td><td style="white-space:nowrap"><a class="btn sm pri" href="#/prep/${a.id}">학생 준비 화면 →</a> <button class="btn sm" data-act="editEnt" data-e="app" data-id="${a.id}">수정</button> <button class="btn sm red" data-act="delEnt" data-e="app" data-id="${a.id}">삭제</button></td></tr>` : ''; }).join('')}</tbody></table></div>` : empty('아직 지원한 학생이 없습니다.')}`;
+}
+
+function vPrep(id) {
+  const a = byId(S.apps, id), s = a && byId(S.students, a.studentId), c = a && byId(S.companies, a.companyId);
+  if (!s || !c) return empty('지원 정보를 찾을 수 없습니다.');
+  const mine = k => S[k].filter(x => x.studentId === s.id);
+  const here = k => mine(k).filter(x => x.companyId === c.id), other = k => mine(k).filter(x => x.companyId !== c.id);
+  const pre = `data-sid="${s.id}" data-cid="${c.id}"`;
+  const sel = (k, arr) => `<label><span>${{status: '진행 상태', practice: '현장실습', convert: '채용전환'}[k]}</span><select data-af="${k}" data-id="${id}">${arr.map(x => `<option ${a[k] === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`;
+  const dt = (k, l) => `<label><span>${l}</span><input type="date" data-af="${k}" data-id="${id}" value="${a[k] || ''}"></label>`;
+  const oe = other('essays');
+  return `<div class="head"><div><a href="#/company/${c.id}" class="sub">← ${esc(c.name)} 공고</a> · <a href="#/student/${s.id}" class="sub">${esc(s.name)} 학생 화면</a><h2>${esc(s.name)} · ${esc(c.name)} 준비</h2><div class="sub">${sLabel(s).replace(s.name, '').trim()}${s.teacher ? ' · 담임 ' + esc(s.teacher) : ''}</div></div></div>
+  <div class="card sumbar" id="prepSum">${prepSummary(a)}</div>
+  <div class="two"><div class="card"><h3>공고 정보</h3><dl class="kv"><dt>직무</dt><dd>${esc(c.job || '-')}</dd><dt>구분</dt><dd>${esc(c.type)}</dd><dt>모집 기간</dt><dd>${c.openDate || '-'} ~ ${c.closeDate || '-'} ${c.closeDate ? `<span class="dd">${dday(c.closeDate)}</span>` : ''}</dd><dt>공고</dt><dd>${safeUrl(c.url) ? `<a href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener">공고 열기 ↗</a>` : '-'}</dd><dt>메모</dt><dd style="white-space:pre-wrap">${esc(c.memo || '-')}</dd></dl></div>
+  <div class="card"><h3>진행 관리</h3><div class="inl">${sel('status', a.status === '불합격' ? [...STATUS, '불합격'] : STATUS)}${dt('submitDate', '서류 제출 마감일')}${dt('interviewDate', '면접일')}${sel('practice', PRACTICE)}${dt('practiceStart', '현장실습 시작일')}${dt('practiceEnd', '현장실습 종료일')}${sel('convert', CONVERT)}</div><div style="margin-top:10px"><textarea rows="2" data-af="memo" data-id="${id}" placeholder="이 지원에 대한 메모">${esc(a.memo || '')}</textarea></div></div></div>
+  <div class="head"><h3 style="margin:0">자기소개서 (${here('essays').length})</h3><div class="sp"></div><button class="btn pri sm" data-act="addEnt" data-e="essay" ${pre}>+ 추가</button></div>${here('essays').map(essayCard).join('') || empty('이 기업용 자기소개서가 없습니다.')}
+  ${oe.length ? `<details style="margin-bottom:16px"><summary class="sub" style="cursor:pointer">다른 기업용 자기소개서 참고 (${oe.length})</summary>${oe.map(essayCard).join('')}</details>` : ''}
+  <div class="head"><h3 style="margin:0">면접 문답 (${here('qas').length})</h3><div class="sp"></div><button class="btn pri sm" data-act="addEnt" data-e="qa" ${pre}>+ 추가</button></div>${here('qas').map(qaCard).join('') || empty('이 기업용 면접 문답이 없습니다.')}
+  <div class="head" style="margin-top:16px"><h3 style="margin:0">상담 기록 (${here('counsels').length})</h3><div class="sp"></div><button class="btn pri sm" data-act="addEnt" data-e="counsel" ${pre}>+ 추가</button></div>${here('counsels').sort(byDateDesc).map(counselCard).join('') || empty('이 기업 관련 상담 기록이 없습니다.')}`;
+}
+
+function vSchedule() {
+  const f = ui.a, list = sortApps(filteredApps(f));
+  const rows = list.map(a => { const s = byId(S.students, a.studentId), c = byId(S.companies, a.companyId);
+    return `<tr><td>${nextCell(a)}</td><td><a href="#/student/${s.id}">${esc(s.name)}</a><br><span class="sub">${s.grade}-${s.cls}-${s.num || ''} · ${esc(s.teacher || '')}</span></td><td><a href="#/company/${c.id}">${esc(c.name)}</a><br><span class="sub">${esc(c.job || '')}</span></td><td>${a.submitDate || '-'}</td><td>${a.interviewDate || '-'}</td><td>${statusBadge(a)}${extraBadges(a)}</td><td style="white-space:nowrap"><a class="btn sm" href="#/prep/${a.id}">준비</a> <button class="btn sm" data-act="editEnt" data-e="app" data-id="${a.id}">수정</button></td></tr>`; }).join('');
+  return `<div class="head"><div><h2>일정·지원 현황</h2><div class="sub">${list.length}건 · 다가오는 일정순</div></div><div class="sp"></div><button class="btn" data-act="csvApp">CSV 내보내기</button><button class="btn pri" data-act="addEnt" data-e="app">+ 지원 추가</button></div>
+    ${fbar('a', {practice: 1, ph: '학생·기업 검색'})}
+    ${list.length ? `<div class="tw"><table><thead><tr><th>다음 일정</th><th>학생</th><th>기업</th><th>서류 제출 마감일</th><th>면접일</th><th>상태</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : (S.apps.length ? empty('조건에 맞는 지원이 없습니다. 필터를 초기화해 보세요.') : empty('아직 지원 내역이 없습니다. 학생과 기업을 연결해 주세요.', '<button class="btn pri" data-act="addEnt" data-e="app">+ 지원 추가</button>'))}`;
+}
+
+function syncCard() {
+  const st = SYNC.st, isFile = location.protocol === 'file:';
+  const warn = isFile ? `<div class="warn">이 파일을 직접 열면(file://) 구글 로그인이 동작하지 않습니다. 배포한 주소(https://…vercel.app) 또는 <b>http://localhost</b>로 여세요.</div>` : '';
+  const guide = `<details style="margin-top:10px"><summary class="sub" style="cursor:pointer">클라이언트 ID 만드는 방법</summary><ol class="sub" style="line-height:1.9">
+    <li><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud 콘솔</a>에서 새 프로젝트를 만듭니다.</li>
+    <li>"API 및 서비스 → 라이브러리"에서 <b>Google Drive API</b>를 사용 설정합니다.</li>
+    <li>"OAuth 동의 화면"(또는 Google Auth Platform)에서 앱 이름을 정하고 사용자 유형은 <b>외부</b>, 게시 상태는 <b>테스트</b>로 둡니다. <b>테스트 사용자</b>에 본인 구글 이메일을 추가합니다.</li>
+    <li>"사용자 인증 정보 → 사용자 인증 정보 만들기 → OAuth 클라이언트 ID", 유형은 <b>웹 애플리케이션</b>.</li>
+    <li>"승인된 JavaScript 원본"에 <code>http://localhost:8000</code>과 배포 주소(<code>https://내주소.vercel.app</code>)를 넣고 만듭니다.</li>
+    <li>만들어진 <b>클라이언트 ID</b>(…apps.googleusercontent.com)를 위 칸에 붙여넣고 연결합니다.</li></ol></details>`;
+  if (st.connected) return `<div class="card"><h3>Google 드라이브 동기화</h3>${warn}<p>상태: <b>${esc(SYNC.msg || '연결됨')}</b>${st.dirty ? ' · 아직 올리지 않은 변경 있음' : ''}</p><p class="sub">내 드라이브의 숨김 앱 폴더에 파일 하나로 저장됩니다. (본인만 접근 가능) 변경하면 몇 초 뒤 자동으로 올라갑니다. 다른 기기에서 열면 최신 자료를 불러옵니다.</p>
+    <div class="setrow"><button class="btn pri" data-act="syncNow">지금 동기화</button><button class="btn red" data-act="syncOff">연결 해제</button></div></div>`;
+  return `<div class="card"><h3>Google 드라이브 동기화</h3>${warn}<p class="sub">연결하면 자료가 내 구글 드라이브에도 저장되어 기기를 바꿔도 이어서 쓸 수 있습니다. <b>본인 계정만 접근할 수 있어 여러 교사가 함께 쓰는 용도는 아닙니다.</b> (공유 시트 방식은 준비 중)</p>
+    <div class="setrow"><input id="cid" style="flex:1;min-width:260px" placeholder="OAuth 클라이언트 ID (…apps.googleusercontent.com)" value="${esc(st.clientId)}"><button class="btn pri" data-act="syncConnect">연결</button></div>${guide}</div>`;
+}
+function vSettings() {
+  const lb = S.meta.lastBackup ? new Date(S.meta.lastBackup).toLocaleString('ko-KR') : '없음', probs = integrity();
+  return `<div class="head"><div><h2>백업·내보내기</h2></div></div>
+  <div class="card"><h3>전체 백업 / 복원</h3><p class="sub">자료는 이 브라우저에만 저장됩니다. 브라우저 데이터를 지우거나 PC를 바꾸면 사라지므로 주기적으로 백업하세요. 마지막 백업: <b>${lb}</b></p>
+    <p class="sub">⚠ 백업·CSV 파일에는 학생 실명과 상담 내용이 그대로 들어 있습니다. 공용 PC나 메신저에 두지 말고 안전한 곳에 보관하세요.</p>
+    <div class="setrow"><button class="btn pri" data-act="backup">백업 파일 받기 (JSON)</button><button class="btn" data-act="pickRestore">백업 파일로 복원</button>${hasPrev ? '<button class="btn" data-act="undoRestore">복원 전 자료로 되돌리기</button>' : ''}</div></div>
+  ${syncCard()}
+  <div class="card" id="stcard"><h3>저장 상태</h3><div id="stbody" class="sub">확인 중…</div><div class="setrow" style="margin-top:10px"><button class="btn" data-act="checkStorage">저장 확인 (저장된 내용을 다시 읽어 비교)</button></div></div>
+  <div class="card"><h3>CSV 내보내기 (엑셀에서 열기)</h3><div class="setrow"><button class="btn" data-act="csvStuAll">학생 현황</button><button class="btn" data-act="csvAppAll">지원 현황</button><button class="btn" data-act="csvCounsel">상담 기록</button></div></div>
+  <div class="card"><h3>자료 점검</h3>${probs.length ? `<ul>${probs.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : '<p class="sub">문제가 발견되지 않았습니다.</p>'}</div>
+  <div class="card"><h3>기타</h3><div class="setrow"><a class="btn" href="#/trash">휴지통 (${S.trash.length})</a>${hasData() ? '' : '<button class="btn" data-act="sample">샘플 데이터 넣기</button>'}</div>${hasData() ? '<p class="sub">샘플 데이터는 자료가 비어 있을 때만 넣을 수 있습니다.</p>' : ''}</div>`;
+}
+function vTrash() {
+  const list = [...S.trash].sort((a, b) => b.deletedAt.localeCompare(a.deletedAt)), KIND = {student: '학생', company: '기업', app: '지원', counsel: '상담 기록', essay: '자기소개서', qa: '면접 문답'};
+  const n = tr => Object.values(tr.items).reduce((s, a) => s + a.length, 0);
+  return `<div class="head"><div><h2>휴지통</h2><div class="sub">${list.length}건 · 삭제한 자료를 되돌리거나 완전히 지웁니다</div></div><div class="sp"></div>${list.length ? '<button class="btn red" data-act="emptyTrash">휴지통 비우기</button>' : ''}</div>
+  ${list.length ? `<div class="tw"><table><thead><tr><th>삭제일</th><th>종류</th><th>내용</th><th>함께 삭제된 기록</th><th></th></tr></thead><tbody>${list.map(tr => `<tr><td>${new Date(tr.deletedAt).toLocaleString('ko-KR', {month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit'})}</td><td>${KIND[tr.kind] || tr.kind}</td><td>${esc(tr.label)}</td><td>${n(tr)}건</td><td style="white-space:nowrap"><button class="btn sm pri" data-act="restoreTrash" data-id="${tr.id}">되돌리기</button> <button class="btn sm red" data-act="purgeTrash" data-id="${tr.id}">완전 삭제</button></td></tr>`).join('')}</tbody></table></div>` : empty('휴지통이 비어 있습니다.')}`;
+}
+
+/* ===== 라우터 / 렌더 ===== */
+function alertCount() {
+  const d = todayStr();
+  return S.apps.filter(a => (a.status === '준비중' && a.submitDate && a.submitDate < d) || (a.status === '면접예정' && a.interviewDate && a.interviewDate < d) || a.status === '불합격').length;
+}
+function renderNav(cur) {
+  if (cur === undefined) { const p = location.hash.slice(1).split('/')[1]; cur = {student: 'students', company: 'companies', prep: 'companies'}[p] || p || ''; }
+  const sy = SYNC.st.connected ? `<button class="btn sm" data-act="syncNow" style="width:100%;justify-content:flex-start">☁ ${esc(SYNC.msg || '드라이브 연결됨')}${SYNC.st.dirty ? ' ●' : ''}</button>` : `<a href="#/settings" style="padding:4px 8px;font-size:12px">☁ 드라이브 미연결</a>`;
+  const ac = alertCount();
+  $('#nav').setAttribute('aria-label', '주 메뉴');
+  $('#nav').innerHTML = `<h1>🎓 취업 상담 관리</h1>${NAV.map(([h, l, ic, sh]) => `<a href="${h}" class="${h === '#/' + cur ? 'on' : ''}" ${h === '#/' + cur ? 'aria-current="page"' : ''}><span class="ic">${ic}</span><span class="lb">${l}</span><span class="sh">${sh}</span>${h === '#/' && ac ? `<span class="nb" title="확인할 일정 ${ac}건">${ac}</span>` : ''}</a>`).join('')}<div class="foot">${sy}<div style="margin-top:8px">💾 ${esc(LOCAL.msg || '이 브라우저에 저장됩니다')}</div><div style="margin-top:4px">정기적으로 백업하세요.</div></div>`;
+  const mt = $('#mtop'); if (mt) mt.innerHTML = `<b>🎓 취업 상담 관리</b><span>💾 ${esc(LOCAL.msg || '이 브라우저에 저장됩니다')}${SYNC.st.connected ? ' · ☁ ' + esc(SYNC.msg || '연결됨') : ''}</span>`;
+}
+function stackTables() {
+  document.querySelectorAll('#main .tw table').forEach(tb => {
+    const hs = [...tb.querySelectorAll('thead th')].map(th => th.textContent.trim());
+    tb.classList.add('stack');
+    tb.querySelectorAll('tbody tr').forEach(tr => [...tr.children].forEach((td, i) => { if (hs[i]) { td.setAttribute('data-l', hs[i]); td.innerHTML = '<div class="cv">' + td.innerHTML + '</div>'; } }));
+  });
+  document.querySelectorAll('#main .dd').forEach(el => {
+    const x = el.textContent.trim();
+    if (x === 'D-DAY' || x.startsWith('D+')) el.classList.add('over'); else { const m = x.match(/^D-(\d+)$/); if (m && +m[1] <= 3) el.classList.add('soon'); }
+  });
+}
+async function renderStorage() {
+  const el = $('#stbody'); if (!el) return;
+  const cnt = d => d ? `학생 ${d.students.length}명 · 지원 ${d.apps.length}건 · 상담 ${d.counsels.length}건` : '저장된 자료 없음';
+  let idbOk = true, a = null; try { a = await idbGet('state'); } catch (e) { idbOk = false; }
+  let raw = null, lsOk = true; try { raw = localStorage.getItem(LS_KEY); } catch (e) { lsOk = false; }
+  const b = lsLoad(), kb = raw ? (new Blob([raw]).size / 1024).toFixed(1) : '0';
+  const same = raw && raw === JSON.stringify(S);
+  const mark = ok => ok ? '✅ 정상' : '❌ 사용할 수 없음';
+  el.innerHTML = `<ul style="margin:0;padding-left:18px;line-height:1.9">
+    <li><b>IndexedDB</b> (기본 저장소, 'job-counsel') ${mark(idbOk)} — ${esc(cnt(a))}</li>
+    <li><b>localStorage</b> (보조 저장소, '${LS_KEY}') ${mark(lsOk)} — ${esc(cnt(b))} · 약 ${kb}KB 사용 (브라우저당 보통 약 5MB까지)</li>
+    <li>저장 주소: <b>${esc(location.origin)}</b> — 다른 주소(예: 파일로 직접 열기 / localhost)에서는 자료가 서로 보이지 않습니다.</li>
+    <li>현재 화면의 자료와 localStorage 저장본: ${savePending ? '⏳ 저장 중' : same ? '✅ 일치' : '⚠ 다름 (저장 후 다시 확인해 주세요)'}</li></ul>`;
+}
+function prepSummary(a) { return `<b>현재 상태</b> ${statusBadge(a)}${extraBadges(a)} <span class="sub">다음 일정</span> ${nextCell(a)}`; }
+
+function render() {
+  const ae = document.activeElement, aid = ae && ae.id, pos = ae && ae.selectionStart;
+  const [, page, id, tab] = location.hash.slice(1).split('/');
+  const view = {students: vStudents, student: () => vStudent(id, tab), companies: vCompanies, company: () => vCompany(id), prep: () => vPrep(id), schedule: vSchedule, trash: vTrash, settings: vSettings}[page] || vDash;
+  const cur = {student: 'students', company: 'companies', prep: 'companies'}[page] || page || '';
+  renderNav(cur);
+  $('#main').innerHTML = view(); stackTables(); if (page === 'settings') renderStorage();
+  if (aid) { const el = document.getElementById(aid); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} } }
+}
+window.addEventListener('hashchange', () => { closeModal(true); render(); window.scrollTo(0, 0); });
+
+/* ===== 이벤트 ===== */
+const ACT = {
+  closeModal: () => closeModal(),
+  addEnt: (el) => addEnt(el.dataset.e, {...(el.dataset.sid && {studentId: el.dataset.sid}), ...(el.dataset.cid && {companyId: el.dataset.cid}), ...(el.dataset.e === 'app' && el.dataset.cid && byId(S.companies, el.dataset.cid)?.closeDate && {submitDate: byId(S.companies, el.dataset.cid).closeDate})}),
+  checkStorage: () => { renderStorage(); toast('저장된 내용을 다시 읽어 확인했습니다.'); },
+  toggleF: () => { ui.fopen = !ui.fopen; render(); },
+  copyCo: el => { const c = byId(S.companies, el.dataset.id); if (c) addEnt('company', {name: c.name, job: c.job, type: c.type, url: c.url, memo: c.memo}); },
+  setStatus: el => { const a = byId(S.apps, el.dataset.id); if (a) { a.status = el.dataset.v; a.updatedAt = nowISO(); commit(); } },
+  restoreTrash: el => restoreTrash(el.dataset.id),
+  purgeTrash: el => { if (confirm('완전히 삭제합니다. 되돌릴 수 없습니다. 계속할까요?')) { S.trash = S.trash.filter(x => x.id !== el.dataset.id); commit(); } },
+  emptyTrash: () => { if (S.trash.length && confirm(`휴지통의 ${S.trash.length}건을 모두 완전히 삭제합니다. 되돌릴 수 없습니다. 계속할까요?`)) { S.trash = []; commit(); } },
+  undoRestore,
+  editEnt: el => editEnt(el.dataset.e, el.dataset.id),
+  delEnt: el => delEnt(el.dataset.e, el.dataset.id),
+  copy: el => { const E = ENT[el.dataset.e], r = byId(S[E.arr], el.dataset.id); copyText({counsel: counselText, essay: essayText, qa: qaText}[el.dataset.e](r)); },
+  copyAll: el => copyText(allCounselText(el.dataset.id)),
+  resetf: el => { ui[el.dataset.key] = {}; render(); },
+  csvStu: () => csvStudents(filteredStudents(ui.s)), csvStuAll: () => csvStudents([...S.students]),
+  csvApp: () => csvApps(filteredApps(ui.a)), csvAppAll: () => csvApps([...S.apps]), csvCounsel: csvCounsels,
+  backup, pickRestore: () => $('#file').click(),
+  syncNow: () => syncNow(true),
+  syncConnect: () => {
+    const id = ($('#cid') || {}).value?.trim();
+    if (location.protocol === 'file:') return toast('file:// 로는 구글 로그인이 안 됩니다. 배포 주소나 localhost로 여세요.');
+    if (!id) return toast('클라이언트 ID를 입력해 주세요.');
+    Object.assign(SYNC.st, {clientId: id, connected: true, fileId: '', remote: ''}); spSave(); SYNC.token = null; render(); syncNow(true);
+  },
+  syncOff: () => { if (!confirm('연결을 해제할까요? 이 브라우저의 자료와 드라이브의 파일은 그대로 남습니다.')) return;
+    try { if (SYNC.token && window.google) google.accounts.oauth2.revoke(SYNC.token); } catch (e) {}
+    Object.assign(SYNC.st, {connected: false, fileId: '', remote: '', dirty: false}); SYNC.token = null; SYNC.msg = ''; spSave(); render(); },
+  sample: () => { if (hasData()) return toast('자료가 있는 상태에서는 샘플 데이터를 넣을 수 없습니다.'); addSample(); },
+};
+document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (el && ACT[el.dataset.act]) ACT[el.dataset.act](el); });
+document.addEventListener('compositionstart', e => { if (e.target.dataset && e.target.dataset.f) composing = true; });
+document.addEventListener('compositionend', e => { composing = false; const el = e.target; if (el.dataset && el.dataset.f) { const [k, p] = el.dataset.f.split('.'); ui[k][p] = el.value; render(); } });
+document.addEventListener('input', e => { const el = e.target; if (el.dataset.f && !composing && !e.isComposing) { const [k, p] = el.dataset.f.split('.'); ui[k][p] = el.value; render(); } });
+document.addEventListener('change', e => {
+  const el = e.target; if (!el.dataset.af) return;
+  const a = byId(S.apps, el.dataset.id); if (!a) return;
+  const k = el.dataset.af, old = a[k] || '';
+  if (el.type === 'date' && !okDate(el.value)) return;
+  const next = {...a, [k]: el.value};
+  const err = ENT.app.check(next, a.id);
+  if (err) { el.value = old; toast(err); return; }
+  Object.assign(a, next, {updatedAt: nowISO()}); save(); const sm = $('#prepSum'); if (sm) sm.innerHTML = prepSummary(a); toast('저장했습니다.'); stackTables();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (choiceRes) endChoice('c'); else closeModal(); } });
+$('#file').addEventListener('change', e => { if (e.target.files[0]) restore(e.target.files[0]); e.target.value = ''; });
+
+/* ===== 샘플 데이터 ===== */
+function addSample() {
+  const t = todayStr(), ids = {};
+  const mkS = (grade, cls, num, name, teacher, field) => { const id = uid(); ids[name] = id; S.students.push({id, grade: String(grade), cls: String(cls), num: String(num), name, teacher, field, note: ''}); };
+  const mkC = (name, job, type, o, cl, url, memo) => { const id = uid(); ids[name] = id; S.companies.push({id, name, job, type, openDate: addDays(t, o), closeDate: addDays(t, cl), url, memo}); };
+  mkS(3, 1, 3, '김하늘', '박선생', '웹 개발'); mkS(3, 1, 7, '이도윤', '박선생', '네트워크'); mkS(3, 2, 12, '정서연', '최선생', '디자인'); mkS(3, 2, 4, '한지민', '최선생', '회계·사무'); mkS(2, 3, 9, '오세훈', '강선생', '보안');
+  mkC('가나소프트', '웹 개발 신입', '채용+현장실습', -10, 5, 'https://example.com/job1', '자격요건: 정보처리 자격증 우대\n면접: 1차 실무, 2차 임원'); mkC('다라네트웍스', '네트워크 엔지니어', '채용', -5, 12, 'https://example.com/job2', ''); mkC('마바디자인', 'UI 디자이너', '현장실습', -20, -2, 'https://example.com/job3', '포트폴리오 제출 필수'); mkC('사아회계법인', '사무 보조', '채용', 0, 20, 'https://example.com/job4', '');
+  const mkA = (s, c, status, sub, itv, practice = '해당없음', convert = '해당없음') => S.apps.push({id: uid(), studentId: ids[s], companyId: ids[c], status, submitDate: sub == null ? '' : addDays(t, sub), interviewDate: itv == null ? '' : addDays(t, itv), practice, convert, memo: '', practiceStart: practice === '현장실습 중' ? addDays(t, -7) : practice === '현장실습 예정' ? addDays(t, 30) : '', practiceEnd: practice === '현장실습 중' ? addDays(t, 60) : practice === '현장실습 예정' ? addDays(t, 90) : ''});
+  mkA('김하늘', '가나소프트', '서류제출', 3, 9, '현장실습 예정'); mkA('이도윤', '가나소프트', '면접예정', -4, 2); mkA('이도윤', '다라네트웍스', '준비중', 8, null); mkA('정서연', '마바디자인', '최종합격', -18, -8, '현장실습 중', '전환 검토'); mkA('한지민', '사아회계법인', '준비중', 10, null); mkA('오세훈', '다라네트웍스', '서류합격', -2, 14); mkA('한지민', '가나소프트', '준비중', -1, null); mkA('오세훈', '가나소프트', '면접예정', -6, -1);
+  S.counsels.push({id: uid(), studentId: ids['김하늘'], companyId: ids['가나소프트'], date: addDays(t, -6), content: '가나소프트 웹 개발직 지원 의사 확인. 포트폴리오 깃허브 정리가 필요함.', memo: '다음 상담까지 깃허브 README 보완'},
+    {id: uid(), studentId: ids['김하늘'], companyId: '', date: addDays(t, -20), content: '진로 방향 상담. 웹 프론트엔드 희망, 자격증 준비 현황 점검.', memo: ''},
+    {id: uid(), studentId: ids['이도윤'], companyId: ids['가나소프트'], date: addDays(t, -1), content: '면접 준비 모의 면접 1회 진행. 말이 빠르고 결론이 늦음.', memo: '두괄식 답변 연습'});
+  S.essays.push({id: uid(), studentId: ids['김하늘'], companyId: ids['가나소프트'], title: '지원 동기', body: '저는 고등학교에서 웹 프로젝트를 직접 만들며 개발자의 꿈을 키웠습니다. (샘플 본문)', memo: '구체적인 프로젝트 성과를 숫자로 보강'});
+  S.qas.push({id: uid(), studentId: ids['이도윤'], companyId: ids['가나소프트'], question: '본인의 강점을 말해 보세요.', answer: '꾸준함입니다. 3년간 네트워크 실습을 빠짐없이 했습니다.', memo: '사례를 하나 더 추가'});
+  commit(); toast('샘플 데이터를 넣었습니다.');
+}
+
+/* ===== 시작 ===== */
+(async function init() {
+  try { const d = await loadStored(); if (d) { S = normalize(d); loadedRev = S.meta.rev || 0; } idbGet('prev').then(p => { hasPrev = !!p; }).catch(() => {}); } catch (e) { toast('저장소를 열 수 없습니다. 이 모드에서는 자료가 저장되지 않을 수 있습니다.'); }
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  render(); checkMigrate();
+  if (SYNC.st.connected && SYNC.st.clientId) { SYNC.msg = '연결 확인 중…'; renderNav(); syncNow(false); }
+})();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && SYNC.st.connected && !SYNC.busy) syncNow(false); });
+window.addEventListener('beforeunload', e => { if ((SYNC.st.connected && SYNC.st.dirty) || formDirty) { e.preventDefault(); e.returnValue = ''; } });
+</script>
+</body>
+</html>
